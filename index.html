@@ -386,6 +386,69 @@
   }
   .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 20px 60px rgba(232,41,58,0.4); }
 
+  /* ── DEMO MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(8,9,15,0.88);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: var(--dark);
+    border: 1px solid rgba(240,238,233,0.1);
+    border-radius: 18px;
+    padding: 3rem;
+    width: 100%; max-width: 520px;
+    position: relative;
+    transform: translateY(24px) scale(0.98);
+    transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+  }
+  .modal-overlay.active .modal-box { transform: translateY(0) scale(1); }
+  .modal-close {
+    position: absolute; top: 1.25rem; right: 1.5rem;
+    background: none; border: none; cursor: pointer;
+    color: var(--grey); font-size: 1.2rem; line-height: 1;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--white); }
+  .modal-label {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--red);
+    display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem;
+  }
+  .modal-label::before { content:''; width: 18px; height: 1px; background: var(--red); }
+  .modal-title {
+    font-size: 2rem; font-weight: 900; letter-spacing: -0.04em;
+    text-transform: uppercase; margin-bottom: 0.6rem;
+  }
+  .modal-sub { font-size: 0.85rem; color: var(--grey); line-height: 1.65; margin-bottom: 2rem; }
+  #hs-form-wrap { min-height: 120px; }
+  /* Style injected HubSpot form to match dark theme */
+  #hs-form-wrap .hs-form fieldset { max-width: 100% !important; }
+  #hs-form-wrap .hs-input {
+    width: 100% !important; background: rgba(240,238,233,0.06) !important;
+    border: 1px solid rgba(240,238,233,0.15) !important; border-radius: 8px !important;
+    color: var(--white) !important; padding: 0.7rem 1rem !important;
+    font-size: 0.9rem !important; font-family: var(--font) !important;
+    transition: border-color 0.2s !important;
+  }
+  #hs-form-wrap .hs-input:focus { border-color: var(--red) !important; outline: none !important; }
+  #hs-form-wrap label { color: var(--grey) !important; font-size: 0.75rem !important; font-weight: 600 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important; margin-bottom: 0.4rem !important; display: block !important; }
+  #hs-form-wrap .hs-button {
+    background: var(--red) !important; color: #fff !important; border: none !important;
+    padding: 0.85rem 2rem !important; border-radius: 8px !important;
+    font-weight: 700 !important; font-size: 0.85rem !important; cursor: pointer !important;
+    letter-spacing: 0.06em !important; text-transform: uppercase !important;
+    transition: background 0.2s !important; margin-top: 0.5rem !important;
+  }
+  #hs-form-wrap .hs-button:hover { background: #c01f32 !important; }
+  #hs-form-wrap .hs-error-msgs { color: #ff7b7b !important; font-size: 0.75rem !important; margin-top: 0.25rem !important; }
+  #hs-form-wrap .submitted-message { color: var(--white) !important; font-size: 0.95rem !important; text-align: center !important; padding: 1.5rem 0 !important; }
+
   /* ── FOOTER ── */
   footer {
     background: var(--navy); padding: 56px 72px;
@@ -445,7 +508,7 @@
     <a href="keystone.html">KeystoneEA™</a>
     <a href="#">Platform</a>
     <a href="#">Products</a>
-    <a href="#" class="nav-btn">Book a Demo</a>
+    <button onclick="openDemoModal()" class="nav-btn">Book a Demo</button>
   </div>
 </nav>
 
@@ -618,7 +681,7 @@
 <section id="cta">
   <h2 class="cta-title rv">Ready to<br><span class="outline">Transform?</span></h2>
   <p class="cta-subtitle rv">Book a free demo and see how Enterprise Insight — powered by KeystoneEA™ — makes your architects highly productive, starting today.</p>
-  <a href="#" class="cta-btn rv">Book a Free Demo ↗</a>
+  <button onclick="openDemoModal()" class="cta-btn rv">Book a Free Demo ↗</button>
 </section>
 
 <!-- FOOTER -->
@@ -730,6 +793,62 @@ const observer = new IntersectionObserver(entries=>{
   entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('on'); });
 }, {threshold: 0.1});
 document.querySelectorAll('.rv').forEach(el => observer.observe(el));
+</script>
+
+<!-- ── DEMO MODAL ── -->
+<div id="demo-modal" class="modal-overlay" onclick="handleModalOverlayClick(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeDemoModal()" aria-label="Close">✕</button>
+    <p class="modal-label">Get Started</p>
+    <h2 class="modal-title">Book a Demo</h2>
+    <p class="modal-sub">See how Enterprise Insight — powered by KeystoneEA™ — can transform your EA practice.</p>
+    <div id="hs-form-wrap"></div>
+  </div>
+</div>
+
+<script>
+  // ── HUBSPOT CONFIG — swap in your IDs from HubSpot → Marketing → Forms → Embed ──
+  var HS_PORTAL_ID = 'YOUR_PORTAL_ID';  // e.g. '12345678'
+  var HS_FORM_ID   = 'YOUR_FORM_ID';    // e.g. 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
+
+  var hsFormLoaded = false;
+
+  function loadHubspotForm() {
+    if (hsFormLoaded) return;
+    hsFormLoaded = true;
+    var s = document.createElement('script');
+    s.src = '//js.hsforms.net/forms/embed/v2.js';
+    s.charset = 'utf-8';
+    s.type = 'text/javascript';
+    s.onload = function() {
+      hbspt.forms.create({
+        region: 'na1',
+        portalId: HS_PORTAL_ID,
+        formId: HS_FORM_ID,
+        target: '#hs-form-wrap'
+      });
+    };
+    document.head.appendChild(s);
+  }
+
+  function openDemoModal() {
+    document.getElementById('demo-modal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    loadHubspotForm();
+  }
+
+  function closeDemoModal() {
+    document.getElementById('demo-modal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function handleModalOverlayClick(e) {
+    if (e.target === document.getElementById('demo-modal')) closeDemoModal();
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeDemoModal();
+  });
 </script>
 </body>
 </html>
